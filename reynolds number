@@ -1,0 +1,73 @@
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+time = np.array([8, 9, 10, 11, 12, 13, 14, 15])
+
+ph = np.array([7.2, 7.4, 7.6, 7.8, 8.1, 8.4, 8.7, 8.2])
+
+turbidity = np.array([2.1, 2.5, 3.0, 4.2, 5.8, 4.2, 4.9, 3.7])
+
+df = pd.DataFrame({
+    "Time (hr)": time,
+    "pH": ph,
+    "Turbidity (NTU)": turbidity
+})
+
+print("Water Quality Statistics")
+print("Mean pH:", df["pH"].mean())
+print("Maximum pH:", df["pH"].max())
+print("Minimum pH:", df["pH"].min())
+
+print("Mean Turbidity:",
+      df["Turbidity (NTU)"].mean())
+print("Maximum Turbidity:",
+      df["Turbidity (NTU)"].max())
+print("Minimum Turbidity:",
+      df["Turbidity (NTU)"].min())
+
+df["pH Status"] = np.where(
+    (df["pH"] >= 6.5) & (df["pH"] <= 8.5),
+    "Acceptable",
+    "Not Acceptable"
+)
+
+df["Turbidity Status"] = np.where(
+    df["Turbidity (NTU)"] <= 5,
+    "Acceptable",
+    "Not Acceptable"
+)
+
+print("\nComplete Water Quality Status:")
+print(df.to_string(index=False))
+
+failed = df[
+    (df["pH Status"] == "Not Acceptable") |
+    (df["Turbidity Status"] == "Not Acceptable")
+]
+
+print("\nReadings Failing Quality Criteria:")
+print(failed.to_string(index=False))
+
+plt.figure(figsize=(8, 5))
+plt.plot(time, ph, marker='o')
+plt.axhline(y=6.5, linestyle='--', label='Minimum pH')
+plt.axhline(y=8.5, linestyle='--', label='Maximum pH')
+plt.xlabel("Time (hours)")
+plt.ylabel("pH")
+plt.title("pH Variation with Time")
+plt.legend()
+plt.grid()
+plt.show()
+
+plt.figure(figsize=(8, 5))
+plt.plot(time, turbidity, marker='o')
+plt.axhline(y=5, linestyle='--',
+            label='Turbidity Limit')
+plt.xlabel("Time (hours)")
+plt.ylabel("Turbidity (NTU)")
+plt.title("Turbidity Variation with Time")
+plt.legend()
+plt.grid()
+plt.show()
