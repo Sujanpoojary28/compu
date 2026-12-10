@@ -1,0 +1,51 @@
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+D = 1.5e-9
+C1 = 8
+C2 = 2
+A = 0.5
+L = 2e-3
+
+def mass_flux(D, C1, C2, L):
+    J = D * (C1 - C2) / L
+    return J
+
+J = mass_flux(D, C1, C2, L)
+m_rate = J * A
+
+print("Mass Flux:", J, "kg/m2/s")
+print("Mass Transfer Rate:", m_rate, "kg/s")
+
+thickness = np.arange(0.5, 5.1, 0.5)
+thickness_m = thickness / 1000
+flux = mass_flux(D, C1, C2, thickness_m)
+
+df = pd.DataFrame({
+    "Thickness (mm)": thickness,
+    "Mass Flux (kg/m2/s)": flux
+})
+
+print("\nMass Flux at Different Thicknesses:")
+print(df.to_string(index=False))
+
+plt.figure(figsize=(8, 5))
+plt.plot(thickness, flux, marker='o', label='Mass Flux')
+plt.xlabel("Membrane Thickness (mm)")
+plt.ylabel("Mass Flux (kg/m2/s)")
+plt.title("Mass Flux vs Membrane Thickness")
+plt.legend()
+plt.grid()
+plt.show()
+
+half_flux = J / 2
+half_thickness = L * 2
+
+print("Half of Initial Flux:", half_flux, "kg/m2/s")
+print("Thickness for Half Flux:",
+      half_thickness * 1000, "mm")
+
+verified_flux = mass_flux(D, C1, C2, half_thickness)
+print("Verified Flux:", verified_flux, "kg/m2/s")
