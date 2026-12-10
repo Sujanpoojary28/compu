@@ -1,0 +1,46 @@
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+T0 = 150
+T_inf = 30
+k1 = 0.08
+k2 = 0.12
+
+time = np.arange(0, 22, 2)
+
+def temperature(t, k):
+    T = T_inf + (T0 - T_inf) * np.exp(-k * t)
+    return T
+
+T1 = temperature(time, k1)
+T2 = temperature(time, k2)
+
+df = pd.DataFrame({
+    "Time (min)": time,
+    "Temperature k=0.08": T1,
+    "Temperature k=0.12": T2
+})
+
+print("Cooling Data:")
+print(df.round(2).to_string(index=False))
+
+for k in [k1, k2]:
+    temp = temperature(time, k)
+    below = time[temp < 60]
+
+    if len(below) > 0:
+        print("Cooling constant:", k)
+        print("First time below 60°C:", below[0], "minutes")
+
+plt.figure(figsize=(8, 5))
+plt.plot(time, T1, marker='o', label='k = 0.08')
+plt.plot(time, T2, marker='s', label='k = 0.12')
+plt.axhline(y=60, linestyle='--', label='60°C Limit')
+plt.xlabel("Time (minutes)")
+plt.ylabel("Temperature (°C)")
+plt.title("Cooling of Metal Component")
+plt.legend()
+plt.grid()
+plt.show()
